@@ -202,7 +202,9 @@ class PostgresStateManager(BaseStateManager):
             db_name = f"mcpmark_{task.category_id}_{task.task_id}_{self._get_timestamp()}"
 
             # Create database from template if exists, otherwise empty
+            template_db = None
             if self._database_exists(task.category_id):
+                template_db = task.category_id
                 self._create_database_from_template(db_name, task.category_id)
                 logger.info(
                     f"| Created database '{db_name}' from template '{task.category_id}'"
@@ -226,6 +228,7 @@ class PostgresStateManager(BaseStateManager):
                     "database": db_name,
                     "category": task.category_id,
                     "task_id": task.task_id,
+                    "template_database": template_db,
                 },
             )
 
@@ -240,6 +243,9 @@ class PostgresStateManager(BaseStateManager):
         if hasattr(task, "__dict__"):
             task.database_name = state_info.state_id
             task.database_url = state_info.state_url
+            task.template_database = (state_info.metadata or {}).get(
+                "template_database"
+            )
             # Store current task database for agent configuration
             self._current_task_database = state_info.state_id
 

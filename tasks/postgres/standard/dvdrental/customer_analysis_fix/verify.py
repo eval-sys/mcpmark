@@ -7,6 +7,25 @@ import sys
 import psycopg2
 from decimal import Decimal
 
+from tasks.utils.postgres_utils import check_source_tables_unchanged
+
+# Source tables read by the ground-truth queries below. They must still match
+# the template database, otherwise emptied inputs could pass (#278).
+SOURCE_TABLES = [
+    "rental",
+    "payment",
+    "customer",
+    "address",
+    "city",
+    "country",
+    "inventory",
+    "film",
+    "film_category",
+    "category",
+    "film_actor",
+    "actor",
+]
+
 def get_connection_params() -> dict:
     """Get database connection parameters."""
     return {
@@ -208,7 +227,7 @@ def main():
 
 
         # Verify results
-        success = verify_customer_analysis_fixed_table(conn)
+        success = check_source_tables_unchanged(conn, SOURCE_TABLES) and verify_customer_analysis_fixed_table(conn)
 
         conn.close()
 
