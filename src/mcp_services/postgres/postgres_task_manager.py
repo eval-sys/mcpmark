@@ -25,6 +25,7 @@ class PostgresTask(BaseTask):
     task_name: str = ""
     database_name: Optional[str] = None
     database_url: Optional[str] = None
+    template_database: Optional[str] = None
     expected_queries: Optional[List[str]] = None
     expected_tables: Optional[List[str]] = None
 
@@ -100,6 +101,12 @@ class PostgresTaskManager(BaseTaskManager):
 
         if hasattr(task, "database_url") and task.database_url:
             env["DATABASE_URL"] = task.database_url
+
+        # Template the task database was cloned from; verifiers compare source
+        # tables against it so emptied or rewritten inputs are detected (#278).
+        env.pop("POSTGRES_TEMPLATE_DATABASE", None)
+        if getattr(task, "template_database", None):
+            env["POSTGRES_TEMPLATE_DATABASE"] = task.template_database
 
         return subprocess.run(
             self._get_verification_command(task),

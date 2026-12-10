@@ -7,6 +7,19 @@ import sys
 import psycopg2
 from decimal import Decimal
 
+from tasks.utils.postgres_utils import check_source_tables_unchanged
+
+# Source tables read by the ground-truth queries below. They must still match
+# the template database, otherwise emptied inputs could pass (#278).
+SOURCE_TABLES = [
+    "persons",
+    "stats",
+    "display_names",
+    "baseball_offensive_stats",
+    "core_person_stats",
+    "baseball_defensive_stats",
+]
+
 def rows_match(actual_row, expected_row):
     """Compare two rows with appropriate tolerance for decimals and floats."""
     if len(actual_row) != len(expected_row):
@@ -159,7 +172,7 @@ def main():
         conn = psycopg2.connect(**conn_params)
         
         # Verify results
-        success = verify_baseball_player_analysis_table(conn)
+        success = check_source_tables_unchanged(conn, SOURCE_TABLES) and verify_baseball_player_analysis_table(conn)
         
         conn.close()
         

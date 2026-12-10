@@ -7,6 +7,17 @@ import sys
 import psycopg2
 from decimal import Decimal
 
+from tasks.utils.postgres_utils import check_source_tables_unchanged
+
+# Source tables read by the ground-truth queries below. They must still match
+# the template database, otherwise emptied inputs could pass (#278).
+SOURCE_TABLES = [
+    "employees.department",
+    "employees.department_employee",
+    "employees.employee",
+    "employees.salary",
+]
+
 def rows_match(actual_row, expected_row):
     """
     Compare two rows with appropriate tolerance.
@@ -261,7 +272,7 @@ def main():
         conn = psycopg2.connect(**conn_params)
 
         # Verify all three analysis results
-        success = (
+        success = check_source_tables_unchanged(conn, SOURCE_TABLES) and (
             verify_retention_analysis_results(conn) and 
             verify_high_risk_results(conn) and 
             verify_turnover_trend_results(conn)
