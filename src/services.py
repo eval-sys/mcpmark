@@ -300,6 +300,38 @@ SERVICES = {
         "mcp_server": None,
         "eval_config": None,
     },
+    "floo": {
+        "config_schema": {
+            "api_key": {
+                "env_var": "FLOO_KEY",
+                "required": True,
+                "description": "Floo API key for the remote MCP server (use a dedicated evaluation account)",
+            },
+            "mcp_url": {
+                "env_var": "FLOO_MCP_URL",
+                "required": False,
+                "description": "Floo MCP endpoint (Streamable HTTP)",
+                "default": "https://api.getfloo.com/mcp",
+            },
+        },
+        "components": {
+            "task_manager": "src.mcp_services.floo.floo_service.FlooTaskManager",
+            "state_manager": "src.mcp_services.floo.floo_service.FlooStateManager",
+            "login_helper": "src.mcp_services.floo.floo_service.FlooLoginHelper",
+        },
+        "config_mapping": {
+            "state_manager": {
+                "api_key": "api_key",
+                "mcp_url": "mcp_url",
+            },
+            "login_helper": {
+                "api_key": "api_key",
+                "mcp_url": "mcp_url",
+            },
+        },
+        "mcp_server": None,
+        "eval_config": None,
+    },
     "supabase": {
         "config_schema": {
             "api_url": {

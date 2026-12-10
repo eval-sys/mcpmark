@@ -28,7 +28,7 @@ class BaseMCPAgent(ABC):
         "insforge",
         "github",
     ]
-    HTTP_SERVICES = ["supabase"]
+    HTTP_SERVICES = ["supabase", "floo"]
     DEFAULT_TIMEOUT = 600
     COMPACTION_DISABLED_TOKEN = 999_999_999
 
@@ -255,6 +255,17 @@ class BaseMCPAgent(ABC):
         raise ValueError(f"Unsupported stdio service: {self.mcp_service}")
 
     def _create_http_server(self) -> MCPHttpServer:
+        if self.mcp_service == "floo":
+            floo_key = self.service_config.get("api_key")
+            if not floo_key:
+                raise ValueError("Floo requires api_key (set FLOO_KEY in .mcp_env)")
+            return MCPHttpServer(
+                url=self.service_config.get("mcp_url", "https://api.getfloo.com/mcp"),
+                headers={
+                    "Authorization": f"Bearer {floo_key}",
+                    "User-Agent": "MCPMark/1.0",
+                },
+            )
         if self.mcp_service == "github":
             github_token = self.service_config.get("github_token")
             if not github_token:

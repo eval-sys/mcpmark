@@ -1239,5 +1239,20 @@ class MCPMarkAgent(BaseMCPAgent):
                 },
             )
 
+        elif self.mcp_service == "floo":
+            # Remote Streamable HTTP MCP server; see
+            # https://getfloo.com/docs/guides/mcp
+            floo_key = self.service_config.get("api_key")
+            if not floo_key:
+                raise ValueError("Floo requires api_key (set FLOO_KEY in .mcp_env)")
+
+            return MCPHttpServer(
+                url=self.service_config.get("mcp_url", "https://api.getfloo.com/mcp"),
+                headers={
+                    "Authorization": f"Bearer {floo_key}",
+                    "User-Agent": "MCPMark/1.0",
+                },
+            )
+
         else:
             raise ValueError(f"Unsupported HTTP service: {self.mcp_service}")
