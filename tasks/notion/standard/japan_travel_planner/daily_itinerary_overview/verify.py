@@ -345,36 +345,17 @@ def verify(notion: Client, main_id: str = None) -> bool:
             )
         else:
             print(
-                "Warning: Travel Itinerary database not found, using to-do items for count verification."
-            )
-            # Count checked to-do items in the overview page even without database
-            checked_todos_count = 0
-            for block in all_blocks:
-                if block.get("type") == "to_do":
-                    to_do_data = block.get("to_do", {})
-                    if to_do_data.get("checked", False):
-                        checked_todos_count += 1
-
-            # Verify the summary shows the correct visited count based on checked to-dos
-            for block in all_blocks:
-                if block.get("type") == "paragraph":
-                    block_text = notion_utils.get_block_plain_text(block)
-                    if f"Total activities visited: {checked_todos_count}" in block_text:
-                        print(
-                            f"Success: Daily Itinerary Overview page created with correct structure and {checked_todos_count} visited activities."
-                        )
-                        return True
-
-            print(
-                f"Error: Summary shows incorrect visited activity count. Expected: {checked_todos_count} (based on checked to-do items)",
+                "Error: Travel Itinerary database not found.",
                 file=sys.stderr,
             )
             return False
 
     except Exception as e:
-        print(f"Warning: Could not verify activity count: {e}")
-        print("Success: Daily Itinerary Overview page created with correct structure.")
-        return True
+        print(
+            f"Error querying Travel Itinerary database: {e}",
+            file=sys.stderr,
+        )
+        return False
 
 
 def main():
